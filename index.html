@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>بوابة الطالب اليومية - مدرسة محمد حسن الزيات</title>
+<style>
+*{box-sizing:border-box;font-family:'Segoe UI',Tahoma,Arial,sans-serif}
+body{margin:0;background:#FFF7ED;color:#1F2937}
+header{background:#fff;border-bottom:3px solid #F97316;padding:16px 12px;text-align:center;position:sticky;top:0;z-index:10}
+.logo-circle{width:110px;height:110px;border-radius:50%;border:4px solid #7C3AED;display:flex;align-items:center;justify-content:center;margin:0 auto 8px;background:linear-gradient(135deg,#F97316,#7C3AED);color:#fff;font-size:46px}
+header h1{margin:4px 0 2px;font-size:22px;color:#7C3AED}
+header p{margin:2px 0;color:#555}
+.app-name{font-size:28px;font-weight:900;color:#EA580C;margin-top:8px}
+.tabs{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;padding:12px}
+.tab{border:0;padding:12px 18px;border-radius:999px;background:#EDE9FE;font-weight:800;cursor:pointer}
+.tab.active{background:#7C3AED;color:#fff}
+main{max-width:1000px;margin:auto;padding:0 14px 40px}
+.card{background:#fff;border-radius:16px;padding:16px;margin:12px 0;box-shadow:0 4px 16px rgba(0,0,0,.07)}
+h2{margin-top:0;color:#7C3AED}
+label{display:block;margin:10px 0 4px;font-weight:700}
+input,select,textarea{width:100%;padding:11px;border:1px solid #D1D5DB;border-radius:10px;font-size:15px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:650px){.grid{grid-template-columns:1fr}}
+button{cursor:pointer;border:0;border-radius:10px;padding:12px 16px;font-weight:800;font-size:15px}
+.primary{background:#F97316;color:#fff}
+.purple{background:#7C3AED;color:#fff}
+.danger{background:#DC2626;color:#fff}
+.ghost{background:#F3F4F6}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.student{border:1px solid #E5E7EB;border-radius:12px;padding:12px;margin:8px 0;display:flex;justify-content:space-between;gap:10px;align-items:center}
+.badge{background:#FFF1E6;color:#EA580C;padding:4px 10px;border-radius:999px;font-weight:800;font-size:13px}
+.small{color:#666;font-size:13px}
+.warn{background:#FEF3C7;border:1px solid #F59E0B;padding:12px;border-radius:10px}
+.hidden{display:none}
+table{width:100%;border-collapse:collapse;margin-top:12px}
+th,td{border:1px solid #E5E7EB;padding:9px;text-align:center;font-size:14px}
+th{background:#F3E8FF}
+</style>
+</head>
+<body>
+<header>
+<div class="logo-circle">🏫</div>
+<h1>مدرسة محمد حسن الزيات للتعليم الأساسي</h1>
+<p>إدارة فارسكور التعليمية</p>
+<div class="app-name">🚪 بوابة الطالب اليومية</div>
+<p>التأخر الصباحي • الخروج المبكر • قائمة الطلاب</p>
+</header><div id="errBox" style="display:none;background:#FEE2E2;color:#991B1B;padding:12px;text-align:center;font-weight:700"></div>
+
+<div class="tabs">
+<button class="tab active" onclick="show('students',this)">قائمة الطلاب</button>
+<button class="tab" onclick="show('delay',this)">التأخر الصباحي</button>
+<button class="tab" onclick="show('early',this)">الخروج المبكر</button>
+<button class="tab" onclick="show('reports',this)">التقارير</button>
+</div>
+
+<main>
+<section id="students">
+<div class="card"><h2>إضافة طالب يدوياً</h2>
+<div class="grid">
+<div><label>اسم الطالب</label><input id="sName" placeholder="مثال: أحمد محمد حسن"></div>
+<div><label>الصف / الفصل</label><input id="sClass" placeholder="مثال: الصف الثاني الابتدائي - 2/1"></div>
+<div><label>رقم هاتف ولي الأمر</label><input id="sPhone" placeholder="01xxxxxxxxx"></div>
+<div><label>ملاحظات (اختياري)</label><input id="sNotes" placeholder="مثال: حساسية - يفضل التواصل صباحاً"></div>
+</div>
+<div class="row"><button class="primary" onclick="addStudent()">➕ إضافة الطالب</button></div></div>
+
+<div class="card"><h2>استيراد من ملف إكسيل / CSV</h2>
+<p class="small">ترتيب الأعمدة: <b>اسم الطالب | الصف / الفصل | رقم هاتف ولي الأمر | ملاحظات</b><br>احفظي ملف الإكسيل بصيغة CSV UTF-8 ثم اختاريه هنا.</p>
+<input type="file" id="csvFile" accept=".csv,.txt">
+<div class="row"><button class="purple" onclick="importCSV()">📥 استيراد الملف</button></div>
+</div>
+
+<div class="card"><h2>بحث وتصفية</h2>
+<div class="grid"><div><label>بحث بالاسم</label><input id="search" oninput="renderStudents()" placeholder="اكتبي أحمد أو فاطمه... سيجد أحمد / فاطمة"></div>
+<div><label>تصفية بالصف</label><select id="classFilter" onchange="renderStudents()"><option value="">كل الصفوف</option></select></div></div>
+<div id="studentList"></div>
+<div class="row"><button class="danger" onclick="deleteAll()">🗑️ مسح جميع الطلاب وكل سجلاتهم</button></div>
+<p class="small">تنبيه: مسح الكل يمسح الطلاب وجميع سجلات التأخير والخروج المبكر نهائياً.</p>
+</div>
+</section>
+
+<section id="delay" class="hidden">
+<div class="card"><h2>تسجيل التأخر الصباحي</h2>
+<div class="grid">
+<div><label>بحث عن الطالب</label><input id="dSearch" oninput="fillDelayList()" placeholder="اكتبي اسم الطالب"></div>
+<div><label>اختيار الطالب</label><select id="dStudent"></select></div>
+<div><label>وقت الوصول</label><input type="time" id="dTime"></div>
+<div><label>سبب التأخير</label><select id="dReason"></select></div>
+<div><label>سبب آخر (لو اخترتي أخرى)</label><input id="dCustom"></div>
+</div>
+<div class="row"><button class="primary" onclick="saveDelay()">حفظ التأخير + تجهيز رسالة ولي الأمر</button>
+<button class="ghost" onclick="addReason('delay')">➕ إضافة سبب جديد</button></div>
+<div id="dMsg" class="card hidden"></div>
+</div>
+<div class="card"><h2>سجلات التأخير</h2><div id="delayList"></div></div>
+</section>
+
+<section id="early" class="hidden">
+<div class="card"><h2>تسجيل الخروج المبكر</h2>
+<div class="grid">
+<div><label>بحث عن الطالب</label><input id="eSearch" oninput="fillEarlyList()" placeholder="اكتبي اسم الطالب"></div>
+<div><label>اختيار الطالب</label><select id="eStudent"></select></div>
+<div><label>وقت الخروج</label><input type="time" id="eTime"></div>
+<div><label>سبب الخروج</label><select id="eReason"></select></div>
+<div><label>اسم المستلم (إجباري)</label><input id="eRecipient" placeholder="اسم من استلم الطالب"></div>
+<div><label>صلة القرابة</label><select id="eRelation" onchange="toggleApproval()"><option>الأب</option><option>الأم</option><option>الأخ</option><option>الأخت</option><option>الجد</option><option>الجدة</option><option>أخرى</option></select></div>
+<div id="approvalBox" class="hidden"><label><input type="checkbox" id="approved"> تمت موافقة الإدارة على الاستلام من قرابة غير الدرجة الأولى</label></div>
+<div><label>تفاصيل أخرى / سبب آخر</label><input id="eCustom"></div>
+</div>
+<div class="row"><button class="primary" onclick="saveEarly()">حفظ الخروج المبكر + تجهيز رسالة ولي الأمر</button>
+<button class="ghost" onclick="addReason('early')">➕ إضافة سبب جديد</button></div>
+<div id="eMsg" class="card hidden"></div>
+</div>
+<div class="card"><h2>سجلات الخروج المبكر</h2><div id="earlyList"></div></div>
+</section>
+
+<section id="reports" class="hidden">
+<div class="card"><h2>التقارير</h2>
+<label>اختر التقرير</label>
+<select id="reportType" onchange="renderReports()"><option value="daily">تقرير يومي</option><option value="monthly">تقرير شهري لكل طالب</option><option value="class">تقرير الفصل</option></select>
+<label>التاريخ / الشهر</label><input type="date" id="reportDate" onchange="renderReports()">
+<div id="reportOut"></div></div>
+</section>
+</main>
+
+<script>
+let _mem={};
+function lsGet(k){try{return localStorage.getItem(k);}catch(e){return _mem[k]||null;}}
+function lsSet(k,v){try{localStorage.setItem(k,v);}catch(e){_mem[k]=v;}}
+let students=JSON.parse(lsGet('students')||'[]');
+let delays=JSON.parse(lsGet('delays')||'[]');
+let early=JSON.parse(lsGet('early')||'[]');
+let delayReasons=JSON.parse(lsGet('delayReasons')||'["مواصلات","استيقاظ متأخر","ظروف عائلية","مرض","زحام الطريق","أخرى"]');
+let earlyReasons=JSON.parse(lsGet('earlyReasons')||'["مرض مفاجئ","موعد طبي","ظروف عائلية طارئة","استئذان من ولي الأمر","أخرى"]');
+function save(){lsSet('students',JSON.stringify(students));lsSet('delays',JSON.stringify(delays));lsSet('early',JSON.stringify(early));lsSet('delayReasons',JSON.stringify(delayReasons));lsSet('earlyReasons',JSON.stringify(earlyReasons));}
+window.onerror=function(m){var b=document.getElementById('errBox');if(b){b.style.display='block';b.textContent='خطأ في الملف: '+m;}};
+function norm(s){return (s||'').toString().trim().replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/ؤ/g,'و').replace(/ئ/g,'ي');}
+function parts(name){return norm(name).split(/\s+/).filter(Boolean);}
+function cmpStudent(a,b){let pa=parts(a.name),pb=parts(b.name);let n=Math.max(pa.length,pb.length);for(let i=0;i<n;i++){let x=pa[i]||'',y=pb[i]||'';if(x<y)return -1;if(x>y)return 1;}return 0;}
+function sortedStudents(list){return [...list].sort(cmpStudent);}
+function show(id,btn){document.querySelectorAll('main section').forEach(s=>s.classList.add('hidden'));document.getElementById(id).classList.remove('hidden');document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));btn.classList.add('active');if(id==='reports')renderReports();}
+function addStudent(){let name=document.getElementById('sName').value.trim(),cls=document.getElementById('sClass').value.trim(),phone=document.getElementById('sPhone').value.trim(),notes=document.getElementById('sNotes').value.trim();if(!name||!cls){alert('اكتبي اسم الطالب والصف');return;}students.push({id:Date.now(),name,class:cls,phone,notes});save();['sName','sClass','sPhone','sNotes'].forEach(i=>document.getElementById(i).value='');renderStudents();alert('تمت إضافة الطالب وترتيبه أبجدياً في فصله');}
+function deleteAll(){if(!confirm('تحذير نهائي: سيتم مسح جميع الطلاب وكل سجلات التأخير والخروج المبكر. هل أنتي متأكدة؟'))return;if(!confirm('تأكيد أخير: مسح الكل لا يمكن التراجع عنه. متأكدة؟'))return;students=[];delays=[];early=[];save();renderStudents();renderReports();}
+function importCSV(){let f=document.getElementById('csvFile').files[0];if(!f){alert('اختاري ملف CSV أولاً');return;}let r=new FileReader();r.onload=e=>{let lines=e.target.result.split(/\r?\n/).filter(l=>l.trim());let start=lines[0].includes('اسم الطالب')?1:0;let c=0;for(let i=start;i<lines.length;i++){let cols=lines[i].split(',').map(x=>x.trim().replace(/^"|"$/g,''));if(cols[0]&&cols[1]){students.push({id:Date.now()+i,name:cols[0],class:cols[1],phone:cols[2]||'',notes:cols[3]||''});c++;}}save();renderStudents();alert('تم استيراد '+c+' طالب');};r.readAsText(f,'UTF-8');}
+function renderStudents(){let q=norm(document.getElementById('search').value),cf=document.getElementById('classFilter').value;let classes=[...new Set(students.map(s=>s.class))].sort();let sel=document.getElementById('classFilter');let cur=sel.value;sel.innerHTML='<option value="">كل الصفوف</option>'+classes.map(c=>'<option>'+c+'</option>').join('');sel.value=cur;let list=students.filter(s=>(!cf||s.class===cf)&&(!q||norm(s.name).includes(q)));list=sortedStudents(list);document.getElementById('studentList').innerHTML=list.length?list.map(s=>'<div class="student"><div><b>'+s.name+'</b><br><span class="small">'+s.class+' • '+ (s.phone||'بدون رقم') + (s.notes?' • ملاحظات: '+s.notes:'')+'</span></div><span class="badge">'+s.class+'</span></div>').join(''):'<p>لا يوجد طلاب. أضيفي طالباً أو ارفعي ملف CSV.</p>';fillDelayList();fillEarlyList();}
+function fillList(selectId,searchId){let q=norm(document.getElementById(searchId).value);let list=students.filter(s=>!q||norm(s.name).includes(q));list=sortedStudents(list);let sel=document.getElementById(selectId);sel.innerHTML=list.map(s=>'<option value="'+s.id+'">'+s.name+' — '+s.class+' — '+(s.phone||'بدون رقم')+'</option>').join('')||'<option>لا يوجد طالب</option>';let rs=document.getElementById(selectId==='dStudent'?'dReason':'eReason');let arr=selectId==='dStudent'?delayReasons:earlyReasons;rs.innerHTML=arr.map(r=>'<option>'+r+'</option>').join('');}
+function fillDelayList(){fillList('dStudent','dSearch');}
+function fillEarlyList(){fillList('eStudent','eSearch');}
+function toggleApproval(){document.getElementById('approvalBox').classList.toggle('hidden',document.getElementById('eRelation').value!=='أخرى');}
+function addReason(type){let v=prompt('اكتبي السبب الجديد');if(!v)return;if(type==='delay')delayReasons.push(v);else earlyReasons.push(v);save();fillDelayList();fillEarlyList();}
+function saveDelay(){let id=document.getElementById('dStudent').value;let st=students.find(s=>String(s.id)===String(id));if(!st){alert('اختاري الطالب أولاً');return;}let time=document.getElementById('dTime').value||new Date().toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit'});let reason=document.getElementById('dReason').value;if(reason==='أخرى')reason=document.getElementById('dCustom').value||'أخرى';let rec={date:new Date().toISOString().slice(0,10),name:st.name,class:st.class,phone:st.phone,time,reason};delays.push(rec);save();let msg='السلام عليكم، نحيطكم علماً بأن الطالب/ة '+st.name+' بالصف '+st.class+' قد تأخر عن الطابور الصباحي اليوم '+rec.date+' الساعة '+time+'، وسبب التأخير: '+reason+'. مدرسة محمد حسن الزيات للتعليم الأساسي.';let box=document.getElementById('dMsg');box.classList.remove('hidden');box.innerHTML='<h3>تم حفظ التأخير ✅</h3><p>'+msg+'</p><a target="_blank" href="https://wa.me/'+(st.phone||'').replace(/\D/g,'')+'?text='+encodeURIComponent(msg)+'"><button class="primary">إرسال واتساب لولي الأمر</button></a>';document.getElementById('delayList').innerHTML=delays.map(d=>'<div class="student"><span>'+d.date+' • '+d.name+' • '+d.class+' • '+d.time+' • '+d.reason+'</span></div>').join('');}
+function saveEarly(){let id=document.getElementById('eStudent').value;let st=students.find(s=>String(s.id)===String(id));if(!st){alert('اختاري الطالب أولاً');return;}let recipient=document.getElementById('eRecipient').value.trim();if(!recipient){alert('اسم المستلم إجباري');return;}let relation=document.getElementById('eRelation').value;if(relation==='أخرى'&&!document.getElementById('approved').checked){alert('لابد من موافقة الإدارة لاستلام الطالب من غير قرابة الدرجة الأولى');return;}let time=document.getElementById('eTime').value||new Date().toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit'});let reason=document.getElementById('eReason').value;if(reason==='أخرى')reason=document.getElementById('eCustom').value||'أخرى';let rec={date:new Date().toISOString().slice(0,10),name:st.name,class:st.class,phone:st.phone,time,reason,recipient,relation,approved:relation==='أخرى'?'بموافقة الإدارة':''};early.push(rec);save();let msg='السلام عليكم، نحيطكم علماً بأن الطالب/ة '+st.name+' بالصف '+st.class+' قد خرج مبكراً اليوم '+rec.date+' الساعة '+time+'، وقد استلمه '+recipient+'، صلة القرابة: '+relation+'، وسبب الخروج: '+reason+'. مدرسة محمد حسن الزيات للتعليم الأساسي.';let box=document.getElementById('eMsg');box.classList.remove('hidden');box.innerHTML='<h3>تم حفظ الخروج المبكر ✅</h3><p>'+msg+'</p><a target="_blank" href="https://wa.me/'+(st.phone||'').replace(/\D/g,'')+'?text='+encodeURIComponent(msg)+'"><button class="primary">إرسال واتساب لولي الأمر</button></a>';document.getElementById('earlyList').innerHTML=early.map(d=>'<div class="student"><span>'+d.date+' • '+d.name+' • '+d.class+' • '+d.time+' • '+d.reason+' • استلم: '+d.recipient+' ('+d.relation+')</span></div>').join('');}
+function renderReports(){let type=document.getElementById('reportType').value;let date=document.getElementById('reportDate').value||new Date().toISOString().slice(0,10);let out=document.getElementById('reportOut');if(type==='daily'){let d=delays.filter(x=>x.date===date),e=early.filter(x=>x.date===date);out.innerHTML='<h3>تقرير يوم '+date+'</h3><p>تأخير: '+d.length+' • خروج مبكر: '+e.length+'</p>'+d.map(x=>'<div>'+x.name+' — '+x.class+' — '+x.time+' — '+x.reason+'</div>').join('')+e.map(x=>'<div>'+x.name+' — خروج مبكر '+x.time+' — '+x.reason+'</div>').join('');}else if(type==='monthly'){let m=date.slice(0,7);let counts={};delays.filter(x=>x.date.startsWith(m)).forEach(x=>counts[x.name]=(counts[x.name]||0)+1);out.innerHTML='<h3>تقرير شهري '+m+' (تأخير)</h3>'+Object.entries(counts).map(([k,v])=>'<div>'+k+' — '+v+' مرة</div>').join('')||'<p>لا يوجد تأخير في هذا الشهر</p>';}else{let counts={};delays.forEach(x=>counts[x.class]=(counts[x.class]||0)+1);out.innerHTML='<h3>تقرير الفصل (إجمالي التأخير)</h3>'+Object.entries(counts).map(([k,v])=>'<div>'+k+' — '+v+' مرة</div>').join('')||'<p>لا يوجد بيانات</p>';}}
+try{renderStudents();document.getElementById('reportDate').value=new Date().toISOString().slice(0,10);}catch(e){document.getElementById('errBox').style.display='block';document.getElementById('errBox').textContent='خطأ في التشغيل: '+e.message;}
+</script>
+</body>
+</html>
